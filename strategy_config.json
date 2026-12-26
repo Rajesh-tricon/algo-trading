@@ -1,0 +1,14 @@
+{
+  "sector_lookback_days": 20,
+  "sector_top_fraction": 0.5,
+  "min_sector_members": 2,
+  "max_market_cap_per_sector": 5,
+  "rsi_period": 14,
+  "rsi_trigger": 50,
+  "rsi_max": 70,
+  "breakout_period": 20,
+  "breakout_volume_multiple": 1.5,
+  "sell_high_period": 120,
+  "sell_drawdown_pct": 8,
+  "sell_sma_period": 50
+}

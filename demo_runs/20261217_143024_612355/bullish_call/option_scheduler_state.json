@@ -1,0 +1,37 @@
+{
+  "positions": {},
+  "trend_observations": {
+    "SENSEX": [
+      {
+        "time": 1797479555.0,
+        "spot": 85193.375,
+        "direction": "BULLISH"
+      },
+      {
+        "time": 1797479560.0,
+        "spot": 85195.5,
+        "direction": "BULLISH"
+      },
+      {
+        "time": 1797479565.0,
+        "spot": 85197.62499999999,
+        "direction": "BULLISH"
+      },
+      {
+        "time": 1797479570.0,
+        "spot": 85199.75,
+        "direction": "BULLISH"
+      },
+      {
+        "time": 1797479575.0,
+        "spot": 85201.875,
+        "direction": "BULLISH"
+      },
+      {
+        "time": 1797479580.0,
+        "spot": 85204.0,
+        "direction": "BULLISH"
+      }
+    ]
+  }
+}

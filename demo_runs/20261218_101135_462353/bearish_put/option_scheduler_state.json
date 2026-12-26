@@ -1,0 +1,75 @@
+{
+  "positions": {},
+  "trend_observations": {
+    "SENSEX": [
+      {
+        "time": 1797565920.0,
+        "spot": 84821.5,
+        "direction": "BEARISH"
+      },
+      {
+        "time": 1797565925.0,
+        "spot": 84819.375,
+        "direction": "BEARISH"
+      },
+      {
+        "time": 1797565930.0,
+        "spot": 84817.25,
+        "direction": "BEARISH"
+      },
+      {
+        "time": 1797565935.0,
+        "spot": 84815.125,
+        "direction": "BEARISH"
+      },
+      {
+        "time": 1797565940.0,
+        "spot": 84813.0,
+        "direction": "BEARISH"
+      },
+      {
+        "time": 1797565945.0,
+        "spot": 84810.875,
+        "direction": "BEARISH"
+      },
+      {
+        "time": 1797565950.0,
+        "spot": 84808.75,
+        "direction": "BEARISH"
+      },
+      {
+        "time": 1797565955.0,
+        "spot": 84806.625,
+        "direction": "BEARISH"
+      },
+      {
+        "time": 1797565960.0,
+        "spot": 84804.5,
+        "direction": "BEARISH"
+      },
+      {
+        "time": 1797565965.0,
+        "spot": 84802.375,
+        "direction": "BEARISH"
+      },
+      {
+        "time": 1797565970.0,
+        "spot": 84800.25,
+        "direction": "BEARISH"
+      },
+      {
+        "time": 1797565975.0,
+        "spot": 84798.125,
+        "direction": "BEARISH"
+      },
+      {
+        "time": 1797565980.0,
+        "spot": 84796.0,
+        "direction": "BEARISH"
+      }
+    ]
+  },
+  "trend_started_at": {
+    "SENSEX": 1797565920.0
+  }
+}

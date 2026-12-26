@@ -1,0 +1,75 @@
+{
+  "positions": {},
+  "trend_observations": {
+    "SENSEX": [
+      {
+        "time": 1797479520.0,
+        "spot": 85178.5,
+        "direction": "BULLISH"
+      },
+      {
+        "time": 1797479525.0,
+        "spot": 85180.625,
+        "direction": "BULLISH"
+      },
+      {
+        "time": 1797479530.0,
+        "spot": 85182.75000000001,
+        "direction": "BULLISH"
+      },
+      {
+        "time": 1797479535.0,
+        "spot": 85184.875,
+        "direction": "BULLISH"
+      },
+      {
+        "time": 1797479540.0,
+        "spot": 85187.0,
+        "direction": "BULLISH"
+      },
+      {
+        "time": 1797479545.0,
+        "spot": 85189.125,
+        "direction": "BULLISH"
+      },
+      {
+        "time": 1797479550.0,
+        "spot": 85191.25,
+        "direction": "BULLISH"
+      },
+      {
+        "time": 1797479555.0,
+        "spot": 85193.375,
+        "direction": "BULLISH"
+      },
+      {
+        "time": 1797479560.0,
+        "spot": 85195.5,
+        "direction": "BULLISH"
+      },
+      {
+        "time": 1797479565.0,
+        "spot": 85197.62499999999,
+        "direction": "BULLISH"
+      },
+      {
+        "time": 1797479570.0,
+        "spot": 85199.75,
+        "direction": "BULLISH"
+      },
+      {
+        "time": 1797479575.0,
+        "spot": 85201.875,
+        "direction": "BULLISH"
+      },
+      {
+        "time": 1797479580.0,
+        "spot": 85204.0,
+        "direction": "BULLISH"
+      }
+    ]
+  },
+  "trend_started_at": {
+    "SENSEX": 1797479520.0
+  }
+}

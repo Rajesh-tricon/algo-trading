@@ -1,0 +1,135 @@
+{
+  "positions": {
+    "BANKNIFTY": {
+      "instrument_key": "NSE_FO|59972",
+      "stop_price": 693.44,
+      "entry_price": 866.8,
+      "quantity": 30
+    },
+    "NIFTY": {
+      "instrument_key": "NSE_FO|52817",
+      "stop_price": 23.52,
+      "entry_price": 29.4,
+      "quantity": 65
+    }
+  },
+  "trend_observations": {
+    "SENSEX": [
+      {
+        "time": 1798105738.394375,
+        "spot": 82200.49,
+        "direction": "BULLISH"
+      },
+      {
+        "time": 1798105741.399603,
+        "spot": 82199.88,
+        "direction": "BULLISH"
+      },
+      {
+        "time": 1798105744.401094,
+        "spot": 82199.21,
+        "direction": "BULLISH"
+      },
+      {
+        "time": 1798105747.406176,
+        "spot": 82196.09,
+        "direction": "BULLISH"
+      },
+      {
+        "time": 1798105750.411221,
+        "spot": 82194.06,
+        "direction": "BULLISH"
+      },
+      {
+        "time": 1798105753.413892,
+        "spot": 82191.58,
+        "direction": "BULLISH"
+      },
+      {
+        "time": 1798105756.417128,
+        "spot": 82195.53,
+        "direction": "BULLISH"
+      },
+      {
+        "time": 1798105759.418582,
+        "spot": 82194.14,
+        "direction": "BULLISH"
+      },
+      {
+        "time": 1798105762.419028,
+        "spot": 82191.94,
+        "direction": "BULLISH"
+      },
+      {
+        "time": 1798105765.421655,
+        "spot": 82183.08,
+        "direction": "BULLISH"
+      },
+      {
+        "time": 1798105768.422996,
+        "spot": 82184.55,
+        "direction": "BULLISH"
+      },
+      {
+        "time": 1798105771.427279,
+        "spot": 82188.95,
+        "direction": "BULLISH"
+      },
+      {
+        "time": 1798105774.432163,
+        "spot": 82190.23,
+        "direction": "BULLISH"
+      },
+      {
+        "time": 1798105777.43419,
+        "spot": 82188.15,
+        "direction": "BULLISH"
+      },
+      {
+        "time": 1798105780.435932,
+        "spot": 82185.46,
+        "direction": "BULLISH"
+      },
+      {
+        "time": 1798105783.439514,
+        "spot": 82188.21,
+        "direction": "BULLISH"
+      },
+      {
+        "time": 1798105786.445132,
+        "spot": 82188.53,
+        "direction": "BULLISH"
+      },
+      {
+        "time": 1798105789.44579,
+        "spot": 82177.91,
+        "direction": "BULLISH"
+      },
+      {
+        "time": 1798105792.450862,
+        "spot": 82150.67,
+        "direction": "BULLISH"
+      },
+      {
+        "time": 1798105795.455943,
+        "spot": 82148.27,
+        "direction": "BULLISH"
+      },
+      {
+        "time": 1798105798.457238,
+        "spot": 82154.97,
+        "direction": "BULLISH"
+      }
+    ]
+  },
+  "trend_started_at": {
+    "SENSEX": 1798105657.260309
+  },
+  "initial_confirmation_done": {
+    "SENSEX": "2026-12-24"
+  },
+  "daily_profit_guard": {
+    "date": "2026-12-23",
+    "profitable_exits": 5
+  }
+}
