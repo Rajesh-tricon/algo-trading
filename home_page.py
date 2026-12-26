@@ -4,12 +4,15 @@ import html
 import hmac
 import os
 import secrets
+from datetime import datetime
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
+from zoneinfo import ZoneInfo
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 ENV_FILE = os.path.join(ROOT, ".env")
 CONSOLE_LOG_FILE = os.path.join(ROOT, "options_scheduler.log")
+IST = ZoneInfo("Asia/Kolkata")
 TOKEN_NAME = "UPSTOX_ACCESS_TOKEN"
 HOST = "127.0.0.1"
 PORT = 8765
@@ -21,6 +24,9 @@ def scheduler_log_tail(max_bytes=64 * 1024, max_lines=300):
         return "Scheduler log not found yet. Start or restart options_scheduler.py to capture its console output."
     try:
         with open(CONSOLE_LOG_FILE, "rb") as handle:
+            file_day = datetime.fromtimestamp(os.fstat(handle.fileno()).st_mtime, IST).date()
+            if file_day != datetime.now(IST).date():
+                return "No scheduler logs for today yet."
             handle.seek(0, os.SEEK_END)
             size = handle.tell()
             handle.seek(max(0, size - max_bytes))

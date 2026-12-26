@@ -38,6 +38,8 @@ scheduler picks up the new token on its next Upstox request. The page also
 shows the latest options scheduler console output and refreshes
 it every three seconds. Start or restart the scheduler to capture output in
 `options_scheduler.log`; the log is stored with owner-only file permissions.
+The scheduler clears this console log on its first write of each new IST day.
+The dashboard shows only the current IST day's output.
 Press Ctrl-C in the terminal to stop the setup page.
 
 ## Scan for buy candidates

@@ -52,6 +52,31 @@ def pnl_color(gross_pnl):
         return ANSI_RED
 
 
+class DailyConsoleLog:
+    """Keep only the current IST day's console output."""
+
+    def __init__(self, path):
+        self.path = path
+        self.day = datetime.now(IST).date()
+        try:
+            file_day = datetime.fromtimestamp(os.path.getmtime(path), IST).date()
+        except FileNotFoundError:
+            file_day = self.day
+        self.handle = open(path, "a" if file_day == self.day else "w", encoding="utf-8", buffering=1)
+        os.chmod(path, 0o600)
+
+    def write(self, value):
+        today = datetime.now(IST).date()
+        if today != self.day:
+            self.handle.close()
+            self.handle = open(self.path, "w", encoding="utf-8", buffering=1)
+            self.day = today
+        return self.handle.write(value)
+
+    def flush(self):
+        self.handle.flush()
+
+
 class ConsoleTee:
     """Mirror scheduler output to the terminal and a browser-readable log."""
 
@@ -79,8 +104,7 @@ class ConsoleTee:
 
 
 def capture_console_output():
-    log_handle = open(CONSOLE_LOG_FILE, "a", encoding="utf-8", buffering=1)
-    os.chmod(CONSOLE_LOG_FILE, 0o600)
+    log_handle = DailyConsoleLog(CONSOLE_LOG_FILE)
     sys.stdout = ConsoleTee(sys.stdout, log_handle)
     sys.stderr = ConsoleTee(sys.stderr, log_handle)
 
