@@ -27,6 +27,7 @@ STATE_FILE = os.path.join(ROOT, "option_scheduler_state.json")
 LOG_FILE = os.path.join(ROOT, "option_signals.csv")
 CONSOLE_LOG_FILE = os.path.join(ROOT, "options_scheduler.log")
 _LOG_HEADERS = {}
+_MARKET_STATUS_MESSAGES = {}
 ANSI_BLUE = "\033[94m"
 ANSI_GREEN = "\033[92m"
 ANSI_RED = "\033[91m"
@@ -155,6 +156,10 @@ class Upstox:
             raise RuntimeError(f"No quote returned for {key}")
         row = next(iter(data.values()))
         return float(row["last_price"])
+
+    def market_status(self, exchange):
+        data = self.get(f"/v2/market/status/{exchange}")
+        return data.get("status") or "UNKNOWN"
 
     def candles(self, key):
         data = self.get(f"/v3/historical-candle/intraday/{key}/minutes/1")
@@ -529,15 +534,43 @@ def run_live_eod_exit(api, name, position, state, now, current, entry_price):
 
 def run_cycle(api, args, state, now=None):
     now = now or datetime.now(IST)
+    if now.weekday() >= 5 and not getattr(api, "is_demo", False):
+        if _MARKET_STATUS_MESSAGES.get("weekend") != now.date():
+            print(f"{now:%Y-%m-%d %H:%M:%S} weekend; market scheduler waiting")
+            _MARKET_STATUS_MESSAGES["weekend"] = now.date()
+        return
     if not (clock_time(9, 15) <= now.time() <= clock_time(15, 30)):
         print(f"{now:%H:%M:%S} outside regular market hours; waiting")
         return
     trend_state = state.setdefault("trend_observations", {})
     trend_started = state.setdefault("trend_started_at", {})
+    exchange_statuses = {}
     for name in args.indices:
         market = UNDERLYINGS[name]
         try:
             position = state["positions"].get(name)
+            exchange = market["key"].split("_", 1)[0]
+            if exchange not in exchange_statuses:
+                try:
+                    exchange_statuses[exchange] = api.market_status(exchange)
+                except (requests.RequestException, ValueError, RuntimeError, KeyError) as exc:
+                    exchange_statuses[exchange] = "UNAVAILABLE"
+                    print(f"{now:%H:%M:%S} {exchange}: market status unavailable: {exc}")
+            status = exchange_statuses[exchange]
+            if status != "NORMAL_OPEN":
+                if _MARKET_STATUS_MESSAGES.get(exchange) != status:
+                    print(f"{now:%H:%M:%S} {exchange}: market status={status}; new entries paused")
+                    _MARKET_STATUS_MESSAGES[exchange] = status
+                # Keep managing an existing position if the status API is unavailable.
+                if not position or status != "UNAVAILABLE":
+                    if name in trend_state or name in trend_started:
+                        trend_state.pop(name, None)
+                        trend_started.pop(name, None)
+                        save_state(state)
+                    continue
+            elif _MARKET_STATUS_MESSAGES.get(exchange) != status:
+                print(f"{now:%H:%M:%S} {exchange}: market status={status}; scheduler active")
+                _MARKET_STATUS_MESSAGES[exchange] = status
             if position and args.live and (not position.get("entry_order_id") or not position.get("stop_order_id")):
                 if not position.get("missing_order_ids_alerted"):
                     print(f"{now:%H:%M:%S} {name}: ALERT live position is missing broker order ID(s); "
@@ -886,6 +919,7 @@ class DemoUpstox:
     """Synthetic quote and candle source for offline strategy replay."""
 
     UNDERLYING_KEY = "BSE_INDEX|SENSEX"
+    is_demo = True
     CALL_KEY = "DEMO|SENSEX_CE"
     PUT_KEY = "DEMO|SENSEX_PE"
 
@@ -911,6 +945,9 @@ class DemoUpstox:
 
     def adx(self, key, period):
         return 25.0
+
+    def market_status(self, exchange):
+        return "NORMAL_OPEN"
 
     def quote(self, key):
         if key == self.UNDERLYING_KEY:

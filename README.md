@@ -147,7 +147,10 @@ the scheduler continues observing during this pause. Any already-open position
 continues to be monitored. A completed first window is remembered for the rest
 of that session. A window remains full while waiting for the price-move
 condition; it restarts if RSI direction changes or observations are interrupted
-for more than 30 seconds. The scheduler only samples between 09:15 and 15:30 IST.
+for more than 30 seconds. The scheduler samples on weekdays between 09:15 and
+15:30 IST when Upstox reports `NORMAL_OPEN` for the index exchange. If the
+status is unavailable, it blocks new entries and continues managing any tracked
+position. Weekend special sessions are excluded by the weekday filter.
 
 Start in paper mode:
 
