@@ -1,7 +1,10 @@
 """Local one-page setup form for the Upstox access token."""
 
+import csv
 import html
 import hmac
+import json
+import math
 import os
 import secrets
 from datetime import datetime
@@ -12,11 +15,53 @@ from zoneinfo import ZoneInfo
 ROOT = os.path.dirname(os.path.abspath(__file__))
 ENV_FILE = os.path.join(ROOT, ".env")
 CONSOLE_LOG_FILE = os.path.join(ROOT, "options_scheduler.log")
+SIGNAL_LOG_FILE = os.path.join(ROOT, "option_signals.csv")
 IST = ZoneInfo("Asia/Kolkata")
 TOKEN_NAME = "UPSTOX_ACCESS_TOKEN"
 HOST = "127.0.0.1"
 PORT = 8765
 MAX_BODY_BYTES = 8192
+
+
+def daily_pnl():
+    """Sum today's realized gross P&L from exit records, separately by mode."""
+    today = datetime.now(IST).date()
+    groups = {mode: {"gross_pnl": 0.0, "wins": 0, "losses": 0, "flat": 0, "unpriced": 0}
+              for mode in ("live", "paper")}
+    exits = {"LIVE_STOP_EXIT_FILLED": "live", "LIVE_EOD_EXIT_FILLED": "live",
+             "PAPER_TRAILING_STOP_EXIT": "paper", "PAPER_STOP_LOSS_EXIT": "paper",
+             "PAPER_EOD_EXIT": "paper"}
+    result = {"date": today.isoformat(), "groups": groups, "error": None}
+    try:
+        with open(SIGNAL_LOG_FILE, newline="", encoding="utf-8") as handle:
+            for row in csv.DictReader(handle):
+                mode = exits.get(row.get("event"))
+                if not mode:
+                    continue
+                try:
+                    stamp = datetime.fromisoformat(row.get("timestamp") or "")
+                except ValueError:
+                    continue
+                day = (stamp.astimezone(IST) if stamp.tzinfo else stamp.replace(tzinfo=IST)).date()
+                if day != today:
+                    continue
+                group = groups[mode]
+                try:
+                    pnl = float(row.get("gross_pnl") or "")
+                    if not math.isfinite(pnl):
+                        raise ValueError
+                except ValueError:
+                    group["unpriced"] += 1
+                    continue
+                group["gross_pnl"] += pnl
+                group["wins" if pnl > 0 else "losses" if pnl < 0 else "flat"] += 1
+    except FileNotFoundError:
+        pass
+    except (OSError, csv.Error, UnicodeError) as exc:
+        result["error"] = f"Could not read trade records: {exc}"
+    for group in groups.values():
+        group["gross_pnl"] = round(group["gross_pnl"], 2)
+    return result
 
 
 def scheduler_log_tail(max_bytes=64 * 1024, max_lines=300):
@@ -134,6 +179,13 @@ class TokenSetupHandler(BaseHTTPRequestHandler):
     button:hover {{ background: #0d54b4; }}
     .notice {{ color: #135c2e; font-weight: 600; }}
     .hint {{ color: #586674; font-size: .92rem; }}
+    .pnl-section {{ margin-top: 32px; }}
+    .pnl-section h2 {{ margin-bottom: 6px; font-size: 1.2rem; }}
+    .pnl-grid {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }}
+    .pnl-card {{ padding: 16px; border: 1px solid #d9e1e8; border-radius: 10px; background: #f8fafc; }}
+    .pnl-value {{ display: block; margin: 6px 0; font-size: 1.65rem; font-weight: 700; }}
+    .positive {{ color: #137333; }}
+    .negative {{ color: #b3261e; }}
     .logs-heading {{ margin-top: 32px; display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }}
     .logs-heading h2 {{ margin: 0; font-size: 1.2rem; }}
     #log-status {{ color: #586674; font-size: .85rem; }}
@@ -157,6 +209,14 @@ class TokenSetupHandler(BaseHTTPRequestHandler):
       <button type="submit">Save token</button>
     </form>
     <p class="hint">The value is stored in this project’s .env file with owner-only file permissions. A running scheduler picks up the new token on its next Upstox API request.</p>
+    <section class="pnl-section" aria-labelledby="pnl-title">
+      <h2 id="pnl-title">Today's profit and loss</h2>
+      <p class="hint" id="pnl-status">Loading closed trade results…</p>
+      <div class="pnl-grid">
+        <div class="pnl-card"><strong>Live trades</strong><span class="pnl-value" id="live-pnl">—</span><span class="hint" id="live-count"></span></div>
+        <div class="pnl-card"><strong>Paper trades</strong><span class="pnl-value" id="paper-pnl">—</span><span class="hint" id="paper-count"></span></div>
+      </div>
+    </section>
     <section aria-labelledby="logs-title">
       <div class="logs-heading"><h2 id="logs-title">Options scheduler console</h2><span id="log-status">Connecting…</span></div>
       <pre id="scheduler-log" aria-live="polite">Loading scheduler log…</pre>
@@ -180,12 +240,46 @@ class TokenSetupHandler(BaseHTTPRequestHandler):
     }}
     refreshSchedulerLog();
     setInterval(refreshSchedulerLog, 3000);
+    const rupees = new Intl.NumberFormat('en-IN', {{style: 'currency', currency: 'INR', signDisplay: 'exceptZero'}});
+    async function refreshPnl() {{
+      const status = document.getElementById('pnl-status');
+      try {{
+        const response = await fetch('/pnl', {{cache: 'no-store'}});
+        if (!response.ok) throw new Error(`HTTP ${{response.status}}`);
+        const data = await response.json();
+        if (data.error) throw new Error(data.error);
+        for (const mode of ['live', 'paper']) {{
+          const group = data.groups[mode];
+          const value = document.getElementById(`${{mode}}-pnl`);
+          value.textContent = rupees.format(group.gross_pnl);
+          value.className = 'pnl-value ' + (group.gross_pnl > 0 ? 'positive' : group.gross_pnl < 0 ? 'negative' : '');
+          document.getElementById(`${{mode}}-count`).textContent =
+            `${{group.wins}} winning · ${{group.losses}} losing · ${{group.flat}} flat exit records` +
+            (group.unpriced ? ` · ${{group.unpriced}} without P&L` : '');
+        }}
+        status.textContent = `${{data.date}} IST · Realized gross P&L from scheduler exit records, before charges. Refreshes every 15 seconds.`;
+      }} catch (error) {{
+        status.textContent = `Could not update P&L: ${{error.message}}`;
+      }}
+    }}
+    refreshPnl();
+    setInterval(refreshPnl, 15000);
   </script>
 </body>
 </html>"""
 
     def do_GET(self):
         parsed = urlparse(self.path)
+        if parsed.path == "/pnl":
+            data = json.dumps(daily_pnl()).encode("utf-8")
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json; charset=utf-8")
+            self.send_header("Content-Length", str(len(data)))
+            self.send_header("Cache-Control", "no-store")
+            self.send_header("X-Content-Type-Options", "nosniff")
+            self.end_headers()
+            self.wfile.write(data)
+            return
         if parsed.path == "/logs":
             data = scheduler_log_tail().encode("utf-8")
             self.send_response(200)
