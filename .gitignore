@@ -1,2 +1,5 @@
 .env
 .env.tmp
+.gitignore.swp
+.options_scheduler.log
+options_scheduler.log
